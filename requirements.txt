@@ -1,0 +1,5 @@
+python-dotenv>=1.0.0
+rich>=13.0.0
+litellm>=1.45.0
+openai>=1.30.0  # Required by litellm for OpenRouter compatibility
+agents>=0.3.0
