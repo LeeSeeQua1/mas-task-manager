@@ -7,6 +7,7 @@ from agents.mcp import MCPServerStdio
 from datetime import datetime
 from rich.console import Console
 from rich.markdown import Markdown
+import re
 
 
 load_dotenv()
@@ -41,7 +42,7 @@ async def main():
         model=litellm_model,
         model_settings=settings,
     )
-    user_task = input("\n Enter your task: ") 
+    user_task = input("\nEnter your task: ") 
     print()
     conversation = f"Task: {user_task}"
 
@@ -56,7 +57,7 @@ async def main():
             parts = output.split("|")
             task_description = parts[0].replace("DATE CONFIRMED:", "").strip()
             start_time = parts[1].strip()
-            print(f"Date confirmed: {task_description} at {start_time})\n")
+            print(f"Date confirmed: {task_description} at {start_time}\n")
             break
         else:
             print(f"{output}")
@@ -73,7 +74,6 @@ async def main():
         model_settings=settings,
     )
     breakdown_result = await Runner.run(breakdown_agent, f"Break down: {user_task}")
-    print("Breakdown:", breakdown_result)
 
     async with MCPServerStdio(
         name="Calendar MCP Server",
@@ -104,7 +104,6 @@ async def main():
             model_settings=settings,
         )
         calendar_result = await Runner.run(calendar_agent, f"Schedule this task: {user_task} at {start_time} \nTask breakdown: {breakdown_result}")
-        print("Calendar:", calendar_result)
 
         summary_agent = Agent(
             name="Summary Agent",
@@ -118,7 +117,8 @@ async def main():
         console.print("\n" + "="*60)
         console.print("[bold green]FINAL RESULT[/bold green]")
         console.print("="*60 + "\n")
-        console.print(Markdown(final_result.final_output))
+        cleaned_output = re.sub(r'\n{3,}', '\n\n', final_result.final_output.strip())
+        console.print(Markdown(cleaned_output))
 
 if __name__ == "__main__":
     asyncio.run(main())
